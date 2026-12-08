@@ -6,11 +6,11 @@ This is a mobile web app for field researchers to record whether sampled propert
 >
 > **i-Team dashboard:** https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/v3/dashboard/ (password protected). It shows live survey progress and summary statistics, and is where the i-Team assigns properties to volunteer groups. See [how it works](v3/README.md#i-team-dashboard).
 >
-> **Volunteer training:** https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/training/ (*Block by Block*, in [`training/`](training/)). It's an interactive training for Service Year Fellows: five short modules (about 35 minutes) and a pocket card volunteers can save to their phone's Photos. The Module 3 situations are also in [`training/day-on-the-block-questions.md`](training/day-on-the-block-questions.md) for easy editing. It's a draft, and the rules marked "proposed" still need i-Team sign-off.
+> **Volunteer training:** https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/training/ (*Block by Block*, in [`training/`](training/)). It's an interactive training for Service Year Fellows: five short modules (about 35 minutes) and a pocket card volunteers can save to their phone's Photos. The Module 3 situations are also in [`training/day-on-the-block-questions.md`](training/day-on-the-block-questions.md) for easy editing.
 >
 > **Handing the app off?** See [HANDOFF.md](HANDOFF.md). It's a one-page guide to moving the app and its data to the Baltimore i-Team, and optionally on to DHCD.
 
-**What researchers do:** enter their name, role and code-enforcement status once. Then, for each property:
+**What researchers do:** enter their name, role and group once. Then, for each property:
 1. Pick it from the list (filtered to *Not yet surveyed*).
 2. Tick the BXP vacancy indicators (sections A–D), plus unmonitored open windows/doors and facade damage.
 3. Give a 0–5 distress score (0 = blue sky vacant, 5 = no signs of distress).

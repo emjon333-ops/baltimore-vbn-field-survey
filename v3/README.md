@@ -7,15 +7,15 @@ This is **v3**, published at `https://hasanzahra27-commits.github.io/baltimore-v
 - A 🐞 **bug button** in the header (also in the Menu). Reports go to a "Bug reports" tab in the Sheet and are emailed to `BUG_REPORT_EMAIL` in [`backend/Code.gs`](backend/Code.gs). Reports made offline send once there's signal.
 - Required questions are marked with a red asterisk (*), with a "* Required" key at the bottom of each form.
 - If the property couldn't be observed, everything after that answer is optional, including the reason, the location and photos.
-- The BXP window item (D5) is split into three: dirty or clouded, covered with blankets/towels, and no curtains or blinds. Ticking any number of them still counts as **one** D sign, and the export keeps the old combined `d5_windows_dirty_or_coverings` column.
+- The BXP window item (D5) is split into three: dirty or clouded, covered with blankets/towels, and no curtains or blinds. The export keeps the old combined `d5_windows_dirty_or_coverings` column.
 - The GPS note says "accurate to about N m" instead of "within N m".
 - **Groups:** the i-Team can assign properties to volunteer groups, and each volunteer sees only their group's list. See [Assigning properties to groups](#assigning-properties-to-groups).
-- New checklist items (not part of the BXP rule): vandalism or graffiti; alley in significant disrepair; front or back yard too overgrown to reach the property; fire or smoke damage; trash bins broken; blinds or curtains significantly broken.
+- New checklist items (not on the BXP checklist): vandalism or graffiti; alley in significant disrepair; front or back yard too overgrown to reach the property; fire or smoke damage; trash bins broken; blinds or curtains significantly broken.
 - A required **occupancy rating** (Occupied / Unsure / Vacant), exported as `occupancy_rating`.
 - Reworded: broken windows *or doors*; open *or missing* windows or doors; structural issues now include a cracked foundation; facade damage gives examples.
 - Removed the "Was the property secured during this visit?" question and its before/after photos, since researchers don't secure properties.
 
-**What researchers do:** enter their name, role and code-enforcement status once. Then, for each property:
+**What researchers do:** enter their name, role and group once. Then, for each property:
 1. Pick it from the list (filtered to *Not yet surveyed*).
 2. Say whether they could observe it. If not, everything else is optional. Then register the location: tap **Register location** if they're there, or type where and when they observed it if filling in later.
 3. Tick what they see under **Distress**, then **Occupancy** (signs no one lives there / signs someone is there / what neighbors told them). Each ticked item opens a box for details.
@@ -23,7 +23,7 @@ This is **v3**, published at `https://hasanzahra27-commits.github.io/baltimore-v
 5. Take as many front and back photos as needed (at least one of each, unless the back can't be photographed). Next to each, note how many houses it is from the corner and its color, so the back of a row home is easier to find. Add any other photos, each with an optional note.
 6. Add comments and submit, or **Save draft and finish later**.
 
-The app works out whether the property meets the BXP rule (A, or B, or ≥1 of C, or ≥5 of D) in the background and stores it in the export, but never shows it to the researcher. Columns listed in `HIDDEN_PROPERTY_FIELDS` in `config.js` (by default `model_score` and `sample_group`) are hidden from the survey screen too, so the model's prediction doesn't nudge what researchers record.
+The app records each tick but doesn't calculate a BXP result. Columns listed in `HIDDEN_PROPERTY_FIELDS` in `config.js` (by default `model_score` and `sample_group`) are hidden from the survey screen, so the model's prediction doesn't nudge what researchers record.
 
 **Offline:** every survey, including photos, is saved on the phone first. Drafts survive closing the browser. Submitted surveys upload automatically once there's signal, and the badge in the header shows how many are waiting.
 
@@ -35,7 +35,7 @@ The app works out whether the property meets the BXP rule (A, or B, or ≥1 of C
 |---|---|
 | `index.html`, `css/`, `js/` | The web app: plain HTML/CSS/JS with no build step |
 | `js/config.js` | **The only file to edit when deploying**: upload URL and key |
-| `js/checklist.js` | Survey wording and order, score labels, dropdown lists and the BXP rule |
+| `js/checklist.js` | Survey wording and order, score labels, and dropdown lists |
 | `data/properties.csv` | Property list. **Currently fake sample data.** |
 | `backend/Code.gs` | Google Apps Script that receives surveys |
 | `tools/dev_server.py` | Local test server that mimics the backend |
@@ -56,11 +56,10 @@ Replace `data/properties.csv` and push. The only required columns are `block_lot
 
 The dashboard is at `/v3/dashboard/` (e.g. `https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/v3/dashboard/`). It's password protected and not linked from the volunteers' app. It shows, live (refreshing every minute):
 
-- properties surveyed and still to survey, split by the surveyor's group or type. Every chart counts each property once: if it was surveyed more than once, the dashboard uses its latest survey where it could be observed (or else its latest survey)
+- properties surveyed and still to survey, with two charts side by side: by the surveyor's group and by the surveyor's type. Every chart counts each property once: if it was surveyed more than once, the dashboard uses its latest survey where it could be observed (or else its latest survey)
 - the share of surveys where the property could be observed
-- how many Distress items were checked per survey
-- net occupancy signs per survey: signs no one lives there (and a neighbor saying it's vacant) count +1; signs someone is there (and a neighbor saying it's occupied) count −1
-- overall distress scores, and the occupancy rating (occupied / unsure / vacant)
+- overall distress scores, the occupancy rating (occupied / unsure / vacant) and the state of facade damage (none / minor / moderate / severe)
+- photos per property (front, back and concern photos together). It uses the `photo_count` column, which surveys have from app version 3.0.1 on; older surveys are left out of that chart
 
 Every chart can be filtered by group and surveyor type, and has a table view. The dashboard is also where the i-Team assigns properties to groups (below).
 
@@ -68,13 +67,13 @@ Every chart can be filtered by group and surveyor type, and has a table view. Th
 
 ### Assigning properties to groups
 
-**On the dashboard (recommended):** tick properties in the table, type or pick a group name, and click **Assign selected**. Assignments are saved on a `Groups` tab in the Sheet and reach volunteers' phones within about a minute. **Remove group** takes a property out of its dashboard group.
+**On the dashboard (recommended):** tick properties in the table, type or pick a group name, and click **Assign selected**. Assignments are saved on a `Groups` tab in the Sheet and reach volunteers' phones within about a minute. **Remove group** leaves a property unassigned.
 
-**From a file:** click **Upload group file (CSV)** and choose a spreadsheet saved as CSV with a `block_lot` column and a `group` column (other columns are ignored). The dashboard previews what will change, including any block-lots that aren't on the property list, before you click **Apply**. Properties not in the file keep their group unless you tick the box to remove it. **Download groups** saves the current assignments in the same format, so you can edit them in Excel or Sheets and upload them again.
+**From files:** put one CSV per group in a folder, each named after its group (`Group 1.csv`, `group_1.csv` and `1.csv` all mean "Group 1") with a `block_lot` column, and click **Upload a folder**. You can also pick several files with **Upload group files (CSV)**, or upload one file with both a `block_lot` and a `group` column (other columns are ignored). Every block-lot must already be on the property list (`data/properties.csv`): the files assign groups, they don't add properties. If a block-lot is in two groups' files, the preview says so and the file later in name order wins. [`data/sample-group-upload/`](data/sample-group-upload/) has four fake group files to try. The dashboard previews what will change, including any block-lots that aren't on the property list, before you click **Apply**. Properties not in the file keep their group unless you tick the box to leave them unassigned. **Download groups** saves the current assignments in the same format, so you can edit them in Excel or Sheets and upload them again.
 
 **Or in the property list:** add a `group` column to `data/properties.csv` and give each property a group name, such as `Group 1` or `Harlem Park team`. When volunteers open the app, they pick their group and then see only that group's properties. Staff whose role is *i-Team staff* can also pick **All groups** to see everything.
 
-- A group set on the dashboard wins over the property list's `group` column. Removing it on the dashboard puts the property back on the list's group, if it has one.
+- A group set on the dashboard wins over the property list's `group` column. **Remove group** on the dashboard leaves the property in no group, even if the list gives it one (the `Groups` tab shows it as `(no group)`).
 - To move a property to another group in the list file, change its `group` value and push. To rename a group, rename it in every row; volunteers in the old group are asked to choose again.
 - Leave the column out to show everyone every property.
 - Each survey records the volunteer's group as `observer_group`, and the property's group as `property_group`.
