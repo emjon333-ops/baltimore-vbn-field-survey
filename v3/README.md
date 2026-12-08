@@ -2,28 +2,38 @@
 
 This is a mobile web app for field researchers to record whether sampled properties show signs of vacancy. The data is used to build a new training sample for the i-Team's Vacant Building Notice (VBN) prediction model.
 
-This is **v3**, published at `https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/v3/`. Changes from v2:
+This is **v3** (currently version 3.0.1), published at `https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/v3/`. Its password-protected [i-Team dashboard](#i-team-dashboard) is at `…/v3/dashboard/`.
+
+Changes from v2:
 
 - A 🐞 **bug button** in the header (also in the Menu). Reports go to a "Bug reports" tab in the Sheet and are emailed to `BUG_REPORT_EMAIL` in [`backend/Code.gs`](backend/Code.gs). Reports made offline send once there's signal.
 - Required questions are marked with a red asterisk (*), with a "* Required" key at the bottom of each form.
 - If the property couldn't be observed, everything after that answer is optional, including the reason, the location and photos.
 - The BXP window item (D5) is split into three: dirty or clouded, covered with blankets/towels, and no curtains or blinds. The export keeps the old combined `d5_windows_dirty_or_coverings` column.
-- The GPS note says "accurate to about N m" instead of "within N m".
 - **Groups:** the i-Team can assign properties to volunteer groups, and each volunteer sees only their group's list. See [Assigning properties to groups](#assigning-properties-to-groups).
 - New checklist items (not on the BXP checklist): vandalism or graffiti; alley in significant disrepair; front or back yard too overgrown to reach the property; fire or smoke damage; trash bins broken; blinds or curtains significantly broken.
 - A required **occupancy rating** (Occupied / Unsure / Vacant), exported as `occupancy_rating`.
 - Reworded: broken windows *or doors*; open *or missing* windows or doors; structural issues now include a cracked foundation; facade damage gives examples.
 - Removed the "Was the property secured during this visit?" question and its before/after photos, since researchers don't secure properties.
 
+Changes in 3.0.1 (December 2026):
+
+- The boarded item reads "One or more boarded windows or doors" (it was "More than one"). The export column keeps its name, `c2_multiple_boarded_openings`.
+- Removed the code enforcement question from the "About you" screen, so new surveys have no `code_enforcement_officer` column.
+- The app no longer calculates the BXP result, so new surveys have no `bxp_*` columns.
+- The location note no longer shows GPS accuracy (`gps_accuracy_m` is still recorded).
+- New export column `photo_count`: every photo on the survey.
+- Dashboard: group and surveyor-type charts side by side; new facade damage and photos-per-property charts; the distress-items and net-occupancy charts are gone; upload a folder of per-group files; **Remove group** leaves a property unassigned.
+
 **What researchers do:** enter their name, role and group once. Then, for each property:
 1. Pick it from the list (filtered to *Not yet surveyed*).
 2. Say whether they could observe it. If not, everything else is optional. Then register the location: tap **Register location** if they're there, or type where and when they observed it if filling in later.
-3. Tick what they see under **Distress**, then **Occupancy** (signs no one lives there / signs someone is there / what neighbors told them). Each ticked item opens a box for details.
+3. Tick what they see under **Distress** and choose the state of facade damage (None / Minor / Moderate / Severe). Then tick what they see under **Occupancy** (signs no one lives there / signs someone is there / what neighbors told them) and give an occupancy rating (Occupied / Unsure / Vacant). Each ticked item opens a box for details.
 4. Give a 0–4 distress score (4 = blue sky vacant, 0 = no signs of distress).
 5. Take as many front and back photos as needed (at least one of each, unless the back can't be photographed). Next to each, note how many houses it is from the corner and its color, so the back of a row home is easier to find. Add any other photos, each with an optional note.
 6. Add comments and submit, or **Save draft and finish later**.
 
-The app records each tick but doesn't calculate a BXP result. Columns listed in `HIDDEN_PROPERTY_FIELDS` in `config.js` (by default `model_score` and `sample_group`) are hidden from the survey screen, so the model's prediction doesn't nudge what researchers record.
+The checklist follows the BXP Vacant Property Indicators Checklist, but the app only records each tick: it doesn't calculate a BXP result. Columns listed in `HIDDEN_PROPERTY_FIELDS` in `config.js` (by default `model_score` and `sample_group`) are hidden from the survey screen, so the model's prediction doesn't nudge what researchers record.
 
 **Offline:** every survey, including photos, is saved on the phone first. Drafts survive closing the browser. Submitted surveys upload automatically once there's signal, and the badge in the header shows how many are waiting.
 
@@ -43,10 +53,10 @@ The app records each tick but doesn't calculate a BXP result. Columns listed in 
 ## Publishing the app (GitHub Pages)
 
 1. On GitHub, go to **Settings → Pages**. Set *Source* to *Deploy from a branch*, *Branch* to `main`, and the folder to `/ (root)`.
-2. The app will be at `https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/`.
+2. The app will be at `https://<owner>.github.io/baltimore-vbn-field-survey/v3/`.
 3. On a phone, open that link and use **Add to Home Screen**, so it opens like an app and works offline.
 
-This repo is public so Pages is free. It contains only code and **fake** sample addresses — keep real property lists and survey data out of it (they live in the Google Sheet).
+Pages publishes everything in the repo, so `data/properties.csv` is public, even if the repo is made private (except on GitHub Enterprise Cloud). The list here is **fake** sample data. Check with the City before replacing it with real addresses. Survey data never goes in the repo: it lives in the Google Sheet and Drive.
 
 ## Replacing the property list
 
@@ -85,4 +95,6 @@ Every chart can be filtered by group and surveyor type, and has a table view. Th
 python3 tools/dev_server.py
 ```
 
-Open http://localhost:8000. To test uploads, temporarily set `SYNC_URL` in `config.js` to `http://localhost:8000/api`. Surveys will then land in `dev-data/surveys.csv`, which git ignores.
+Run it from the `v3` folder, then open http://localhost:8000 for the app or http://localhost:8000/dashboard/ for the dashboard.
+
+As it stands, the local app and dashboard still talk to the real Google Sheet: the dashboard asks for the real password and shows real data, and assigning groups changes the real Sheet. To test with nothing real involved, temporarily set `SYNC_URL` in `js/config.js` to `http://localhost:8000/api`, and set it back before committing. Then surveys land in `dev-data/surveys.csv`, group assignments in `dev-data/groups.json` (both ignored by git), and the dashboard password is `dev`.
